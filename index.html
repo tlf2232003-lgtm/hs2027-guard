@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none';">
+  <title>HS2027Guard — Offline HubSpot 2027 API &amp; Serverless Scanner</title>
+  <meta name="description" content="Scan repos offline for HubSpot 2027 changes: Jan 11 (2027.03 batch codes), Feb 1 (/_hcms/api/ serverless) &amp; Mar 30 (44 sunset CRM properties + v4). No login.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="HS2027Guard: Scan Code Offline for HubSpot&#39;s 3 Separate 2027 Timelines">
+  <meta property="og:description" content="Check 2027.03 batch 204→200/207 codes (Jan 11), /_hcms/api/ serverless EOL (Feb 1), and 44 sunset CRM properties + v4 API (Mar 30). 100% browser-local.">
+  <meta property="og:image" content="og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <div class="badge-row">
+        <span class="pill ok">100% Offline · CSP connect-src 'none'</span>
+        <span class="pill warn">Jan 11: 2027.03 API Only</span>
+        <span class="pill danger">Feb 1: /_hcms/api/ Shutdown</span>
+        <span class="pill danger">Mar 30: 44 Sunset Props + v4</span>
+        <span class="pill info" id="proStatusBadge">Free Mode — $24</span>
+      </div>
+      <h1>HubSpot 2027 API, Serverless &amp; Sunset Property Scanner (Offline)</h1>
+      <p class="sub">
+        Audit your codebases, n8n/Zapier JSON exports, and sync configs locally in your browser for HubSpot's three distinct 2027 changes: <strong>Jan 11</strong> <code>2027.03</code> date-based API batch changes, <strong>Feb 1</strong> Design Manager <code>/_hcms/api/</code> serverless shutdown, and <strong>Mar 30</strong> rollout deleting <strong>44 sunset CRM properties</strong> (plus v4 API end-of-support).
+      </p>
+      <div class="notice-box">
+        <strong>Scope accuracy:</strong> The <strong>Jan 11, 2027</strong> changes apply <em>only</em> to the <code>2027.03</code> date-based API version (older versions stay as-is). Integrations that do not reference the 44 sunset properties or sunset endpoints need no changes. HubSpot <strong>v1–v3</strong> APIs remain supported until <strong>September 2027</strong> (not March 30).
+      </div>
+    </header>
+
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="tab-scanner" role="tab">1. Offline Code &amp; Config Scanner</button>
+      <button class="tab-btn" data-tab="tab-props" role="tab">2. All 44 Sunset CRM Properties</button>
+      <button class="tab-btn" data-tab="tab-timeline" role="tab">3. Verified 2027 Timeline &amp; FAQ</button>
+    </div>
+
+    <section id="tab-scanner" class="panel active">
+      <div class="card">
+        <h2>Scan Local Files or Snippets (Zero Uploads, Secrets Auto-Redacted)</h2>
+        <div id="fileDropzone" class="dropzone">
+          <strong>Drop local files here</strong> (<code>.js</code>, <code>.ts</code>, <code>.py</code>, <code>.json</code>, <code>.sql</code>, <code>.yml</code>, <code>.env</code>, workflow/sync configs) or click to browse
+          <input type="file" id="filePicker" multiple style="display:none;">
+        </div>
+        <textarea id="codeInput" placeholder="Or paste HubSpot API calls, serverless routes, SQL/ETL mappings, or workflow JSON here..."></textarea>
+        <div class="btn-row">
+          <button class="btn" id="scanBtn">Run Offline Scan</button>
+          <button class="btn secondary" id="loadSampleBtn">Load Synthetic Sample (example.invalid)</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Audit Findings (HubSpot PAT / Bearer / hapikey Auto-Redacted)</h3>
+        <div id="auditSummary" class="grid-4" style="margin-bottom:14px;"></div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Location</th>
+                <th>Severity / Track</th>
+                <th>Finding</th>
+                <th>Redacted Snippet</th>
+                <th>Official Migration Action</th>
+              </tr>
+            </thead>
+            <tbody id="auditTableBody">
+              <tr><td colspan="5" style="color:#94a3b8;">Drop files or click "Load Synthetic Sample" to run a local scan.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-props" class="panel">
+      <div class="card">
+        <h2>Complete 44 Sunset CRM Properties Reference (Rollout Begins 2027-03-30)</h2>
+        <p style="color:#94a3b8;font-size:14px;margin-top:0;">
+          Verified directly from HubSpot's official <a href="https://developers.hubspot.com/changelog/remove-sunset-crm-object-properties-from-the-api" target="_blank" rel="noopener noreferrer">Dec 3, 2026 changelog</a>. Spans 12 object types (QUOTE 13, TICKET 7, PARTNER_ACCOUNT 7, CONTACT 4, GOAL_TARGET 3, PARTNER_CLIENT 3, MARKETING_EMAIL 2, plus 1 each for LEAD, CUSTOMER_SUCCESS_ALERT, USER, SERVICE_QUALITY_ASSESSMENT, OBJECT_LIST). Only <strong>6</strong> have replacements; <strong>38</strong> must simply be removed if referenced.
+        </p>
+        <div class="grid-2" style="margin-bottom:10px;">
+          <select id="objFilter"><option value="ALL">All 12 Object Types (44 properties)</option></select>
+          <input type="text" id="propSearch" placeholder="Filter by property name or replacement...">
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr><th>#</th><th>Object Type</th><th>Sunset Property</th><th>Official Replacement</th></tr>
+            </thead>
+            <tbody id="propsCatalogBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-timeline" class="panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Verified 2026–2027 HubSpot Milestones</h2>
+          <div id="timelineList"></div>
+        </div>
+        <div class="card">
+          <h2>Official Sources &amp; Guardrails</h2>
+          <h3>1. Do all HubSpot APIs break on January 11, 2027?</h3>
+          <p style="color:#cbd5e1;font-size:14px;">
+            No. Per the <a href="https://community.hubspot.com/t/sweeping-changes-to-the-2027-03-public-apis/167065" target="_blank" rel="noopener noreferrer">2027.03 API announcement</a>, the Jan 11 (originally Jan 4) changes apply <strong>only</strong> to the <code>2027.03</code> date-based API version (GA scheduled <strong>2027-03-01</strong>). Older API versions remain unchanged unless you upgrade to <code>2027.03</code>.
+          </p>
+          <h3>2. How do batch responses change in 2027.03?</h3>
+          <p style="color:#cbd5e1;font-size:14px;">
+            All-success batch archive returns <code>200</code> with a body instead of <code>204</code>; batch requests with partial failures return <code>207</code>; batch requests hitting <code>5xx</code> or <code>429</code> return that status code instead of <code>207</code>.
+          </p>
+          <h3>3. What happens to Design Manager serverless functions?</h3>
+          <p style="color:#cbd5e1;font-size:14px;">
+            Per HubSpot's <a href="https://developers.hubspot.com/docs/cms/reference/serverless-functions/migrate-design-manager-serverless-to-projects" target="_blank" rel="noopener noreferrer">migration guide</a>, <code>/_hcms/api/</code> stops executing on <strong>2027-02-01</strong> (no new functions since 2026-11-03; no edits since 2026-11-17). Migrate to developer projects (<code>/hs/serverless/</code>), which requires <strong>Content Hub Enterprise</strong>.
+          </p>
+          <h3>4. Will Zapier, n8n, or Looker definitely break on March 30?</h3>
+          <p style="color:#cbd5e1;font-size:14px;">
+            No — only syncs or queries that explicitly reference one of the 44 sunset properties (removal begins rolling out <strong>2027-03-30</strong>) or unsupported endpoints may return errors. Also note: <strong>v4</strong> goes unsupported on 2027-03-30, whereas <strong>v1–v3</strong> go unsupported in <strong>September 2027</strong>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="pro-box">
+      <div class="grid-2" style="align-items:center;">
+        <div>
+          <h2 style="margin:0 0 8px;">HS2027Guard Pro Offline Kit — $24 One-Time</h2>
+          <p style="color:#cbd5e1;font-size:14px;margin:0 0 12px;">
+            Export air-gapped Markdown &amp; JSON redacted audit reports plus the <code>.ics</code> calendar pack covering all 2027 HubSpot milestones.
+          </p>
+          <div class="btn-row">
+            <button class="btn" id="exportMdBtn" disabled>Export Redacted Report (.md)</button>
+            <button class="btn secondary" id="exportJsonBtn" disabled>Export Audit JSON (.json)</button>
+            <button class="btn secondary" id="exportIcsBtn" disabled>Export 2027 Deadlines (.ics)</button>
+          </div>
+        </div>
+        <div>
+          <label for="licenseInput" style="font-size:13px;color:#cbd5e1;display:block;margin-bottom:6px;">Have a Pro Offline License Key?</label>
+          <div style="display:flex;gap:8px;">
+            <input type="text" id="licenseInput" placeholder="HS27-PRO-XXXX">
+            <button class="btn" id="unlockBtn" style="white-space:nowrap;">Unlock</button>
+          </div>
+          <div id="unlockMsg" style="font-size:12px;margin-top:6px;color:#94a3b8;">Zero telemetry. License check runs 100% locally in your browser.</div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <strong>HS2027Guard</strong> is an independent, 100% offline browser utility (strict CSP <code>connect-src 'none'</code>, zero uploads, zero unverified affiliate links). Not affiliated with HubSpot, Inc.
+    </footer>
+  </div>
+
+  <script src="assets/config.js"></script>
+  <script src="assets/affiliates.js"></script>
+  <script src="assets/engine.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
