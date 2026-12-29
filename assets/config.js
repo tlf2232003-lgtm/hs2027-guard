@@ -6,6 +6,7 @@ window.HS2027GUARD_CONFIG = {
   "proPriceLabel": "$24",
   "provisional": false,
   "licensePrefix": "HS27-PRO-",
-  "checkoutUrl": "",
-  "offlineBundleFilename": "hs2027guard-pro-offline-v1.zip"
+  "checkoutUrl": "https://soldevtools.sell.app/product/hs2027guard-offline-hubspot-2027-api-serverless-scanner",
+  "offlineBundleFilename": "hs2027guard-pro-offline-v1.zip",
+  "offlinePro": false
 };
